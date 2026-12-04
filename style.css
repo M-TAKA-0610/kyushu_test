@@ -1,0 +1,525 @@
+/* VOICE   everyday study tool: calm, focused, one thing at a time
+   IDEA    a ring-bound vocabulary card deck (単語カード) on a desk
+   PICTURE the large card itself, with a punched hole and ring; ruled lines on the back
+   COLOUR  oxford blue ground, white card stock, magenta accent for progress and "next"
+   TYPE    system Japanese gothic, heavy weight for terms
+   LAYOUT  one centred column (title, progress, card, buttons) on PC and phone alike */
+
+:root {
+  --bg: #0b1f4b;
+  --on-bg: #ffffff;
+  --on-bg-muted: #c3cde6;
+  --line: rgba(255, 255, 255, 0.28);
+  --card: #ffffff;
+  --back: #fff8fa;
+  --rule: #f2d3dd;
+  --ink: #0b1f4b;
+  --ink-muted: #5b6888;
+  --tag: #e6ecf8;
+  --accent: #e0115f;
+  --accent-hover: #c40f53;
+  --accent-text: #c80f55;
+  --ring: #c7cfdc;
+  --ring-dark: #8794ab;
+  --focus: #ffd6e0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #070f26;
+    --card: #16254f;
+    --back: #1a2a58;
+    --rule: #2a3b6d;
+    --ink: #eef2ff;
+    --ink-muted: #a9b5d6;
+    --tag: #25376d;
+    --accent-text: #ff6b9d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #070f26;
+  --card: #16254f;
+  --back: #1a2a58;
+  --rule: #2a3b6d;
+  --ink: #eef2ff;
+  --ink-muted: #a9b5d6;
+  --tag: #25376d;
+  --accent-text: #ff6b9d;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--on-bg);
+  font: 16px/1.6 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+p {
+  margin: 0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 620px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 40px) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+/* ---------- 見出し ---------- */
+
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--on-bg-muted);
+  font-size: 15px;
+}
+
+/* ---------- 進み具合 ---------- */
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.count {
+  flex: none;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.count .of,
+#total {
+  color: var(--on-bg-muted);
+  font-weight: 600;
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  width: 5%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+/* ---------- カード ---------- */
+
+.stage {
+  position: relative;
+  padding: 22px 0 18px;
+}
+
+/* 後ろに重なるカード（束に見せる） */
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  bottom: 18px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.stage::before {
+  opacity: 0.28;
+  transform: translateY(16px) scale(0.93);
+}
+
+.stage::after {
+  opacity: 0.55;
+  transform: translateY(8px) scale(0.965);
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: clamp(300px, 48vh, 400px);
+  height: clamp(300px, 48svh, 400px);
+  perspective: 1400px;
+  cursor: pointer;
+  outline: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.card.is-flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card.no-anim .card-inner {
+  transition: none;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 20px 40px -20px rgba(0, 0, 0, 0.7);
+}
+
+.card:focus-visible .face {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.front {
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px 52px;
+  text-align: center;
+}
+
+.back {
+  padding: 56px 24px 44px;
+  background: var(--back);
+  transform: rotateY(180deg);
+}
+
+/* パンチ穴とリング（表は左上、裏は右上） */
+.hole {
+  position: absolute;
+  top: 16px;
+  left: 22px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.ring {
+  position: absolute;
+  z-index: 1;
+  top: -20px;
+  left: 19px;
+  width: 24px;
+  height: 46px;
+  border: 4px solid var(--ring);
+  border-right-color: var(--ring-dark);
+  border-radius: 12px / 23px;
+}
+
+.back .hole {
+  left: auto;
+  right: 22px;
+}
+
+.back .ring {
+  left: auto;
+  right: 19px;
+  border-right-color: var(--ring);
+  border-left-color: var(--ring-dark);
+}
+
+.tag {
+  position: absolute;
+  top: 14px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--tag);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.front .tag {
+  right: 16px;
+}
+
+.back .tag {
+  left: 16px;
+}
+
+.term {
+  font-size: clamp(32px, 8.5vw, 52px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  margin-top: 12px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.back-term {
+  color: var(--accent-text);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* 単語カードの罫線 */
+.desc {
+  flex: 1;
+  margin-top: 8px;
+  overflow-y: auto;
+  font-size: 17px;
+  line-height: 1.85;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.85em - 1px), var(--rule) calc(1.85em - 1px), var(--rule) 1.85em);
+  background-attachment: local;
+}
+
+.flip-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* カード切り替え時のスライド */
+.card.enter-next {
+  animation: in-next 0.26s ease-out;
+}
+
+.card.enter-prev {
+  animation: in-prev 0.26s ease-out;
+}
+
+@keyframes in-next {
+  from { transform: translateX(32px); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes in-prev {
+  from { transform: translateX(-32px); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---------- ボタン ---------- */
+
+.nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--on-bg);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tool {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--on-bg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.tool[aria-pressed="true"] {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #0b1f4b;
+}
+
+.btn:focus-visible,
+.tool:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  .tool:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .tool[aria-pressed="true"]:hover {
+    background: #e9eefb;
+  }
+}
+
+.hint {
+  color: var(--on-bg-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* PC とスマートフォンで案内文を切り替え */
+.touch-only {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-only {
+    display: inline;
+  }
+
+  .pc-only {
+    display: none;
+  }
+}
+
+/* ---------- 小さい画面 ---------- */
+
+@media (max-width: 480px) {
+  .app {
+    gap: 14px;
+  }
+
+  .lead {
+    font-size: 14px;
+  }
+
+  .front {
+    padding: 52px 18px 48px;
+  }
+
+  .back {
+    padding: 52px 18px 40px;
+  }
+
+  .desc {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner,
+  .bar span {
+    transition: none;
+  }
+
+  .card.enter-next,
+  .card.enter-prev {
+    animation: none;
+  }
+}

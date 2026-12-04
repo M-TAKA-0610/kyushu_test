@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1f4b">
+  <meta name="description" content="情報系の学生向けに、IT用語の基本を学べる単語帳アプリ">
+  <title>IT用語 単語帳</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>IT用語 単語帳</h1>
+      <p class="lead">情報技術の基本用語 20 語。カードを裏返して説明を確認しよう。</p>
+    </header>
+
+    <div class="progress">
+      <p class="count"><span id="pos">1</span><span class="of"> / </span><span id="total">20</span></p>
+      <div class="bar" id="bar" role="progressbar" aria-label="学習の進み具合" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1">
+        <span id="barFill"></span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="card" id="card" role="button" tabindex="0" aria-describedby="hint">
+        <div class="card-inner">
+          <div class="face front" id="front">
+            <span class="ring" aria-hidden="true"></span>
+            <span class="hole" aria-hidden="true"></span>
+            <span class="tag" id="frontTag"></span>
+            <p class="term" id="term"></p>
+            <p class="sub" id="sub"></p>
+            <p class="flip-hint">
+              <span class="pc-only">クリックで説明を見る</span><span class="touch-only">タップで説明を見る</span>
+            </p>
+          </div>
+          <div class="face back" id="back" aria-hidden="true">
+            <span class="ring" aria-hidden="true"></span>
+            <span class="hole" aria-hidden="true"></span>
+            <span class="tag" id="backTag"></span>
+            <p class="back-term" id="backTerm"></p>
+            <p class="desc" id="desc"></p>
+            <p class="flip-hint">
+              <span class="pc-only">クリックで用語に戻る</span><span class="touch-only">タップで用語に戻る</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="カードの移動">
+      <button type="button" class="btn" id="prev">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        前へ
+      </button>
+      <button type="button" class="btn primary" id="next">
+        次へ
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+
+    <div class="tools">
+      <button type="button" class="tool" id="shuffle" aria-pressed="false">シャッフル</button>
+      <button type="button" class="tool" id="restart">最初のカードへ</button>
+    </div>
+
+    <p class="hint" id="hint">
+      <span class="pc-only">キーボード：← → で前後に移動、Space か Enter で裏返す</span>
+      <span class="touch-only">カードを左右にスワイプしても移動できます</span>
+    </p>
+
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </main>
+
+  <script src="terms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
