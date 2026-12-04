@@ -4,76 +4,202 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1f4b">
-  <meta name="description" content="情報系の学生向けに、IT用語の基本を学べる単語帳アプリ">
-  <title>IT用語 単語帳</title>
+  <meta name="description" content="情報系の学生向けの単語帳。情報用語と英単語をカードと小テストで学べます。">
+  <title>情報系 単語帳</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="app">
-    <header class="head">
-      <h1>IT用語 単語帳</h1>
-      <p class="lead">情報技術の基本用語 20 語。カードを裏返して説明を確認しよう。</p>
+<body data-screen="menu">
+
+  <!-- ===== メニュー ===== -->
+  <section class="screen menu" id="menu" aria-labelledby="appTitle">
+    <header class="menu-head">
+      <h1 id="appTitle">情報系 単語帳</h1>
+      <p class="lead">単語帳を選んで、カードで覚えるか小テストで確かめよう。</p>
     </header>
 
-    <div class="progress">
-      <p class="count"><span id="pos">1</span><span class="of"> / </span><span id="total">20</span></p>
-      <div class="bar" id="bar" role="progressbar" aria-label="学習の進み具合" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1">
-        <span id="barFill"></span>
-      </div>
-    </div>
-
-    <div class="stage">
-      <div class="card" id="card" role="button" tabindex="0" aria-describedby="hint">
-        <div class="card-inner">
-          <div class="face front" id="front">
-            <span class="ring" aria-hidden="true"></span>
-            <span class="hole" aria-hidden="true"></span>
-            <span class="tag" id="frontTag"></span>
-            <p class="term" id="term"></p>
-            <p class="sub" id="sub"></p>
-            <p class="flip-hint">
-              <span class="pc-only">クリックで説明を見る</span><span class="touch-only">タップで説明を見る</span>
-            </p>
-          </div>
-          <div class="face back" id="back" aria-hidden="true">
-            <span class="ring" aria-hidden="true"></span>
-            <span class="hole" aria-hidden="true"></span>
-            <span class="tag" id="backTag"></span>
-            <p class="back-term" id="backTerm"></p>
-            <p class="desc" id="desc"></p>
-            <p class="flip-hint">
-              <span class="pc-only">クリックで用語に戻る</span><span class="touch-only">タップで用語に戻る</span>
-            </p>
-          </div>
+    <form id="menuForm" class="menu-form" novalidate>
+      <fieldset class="decks">
+        <legend>単語帳</legend>
+        <button type="button" class="text-btn reset" id="resetMarks">この単語帳の分類をリセット</button>
+        <div class="deck-list">
+          <label class="deck">
+            <input type="radio" name="deck" value="it">
+            <span class="deck-card">
+              <span class="hole" aria-hidden="true"></span>
+              <span class="deck-name">情報用語</span>
+              <span class="deck-count"><span id="total-it">30</span>語</span>
+              <span class="deck-meter" aria-hidden="true"><span class="m-known" id="mk-it"></span><span class="m-unknown" id="mu-it"></span></span>
+              <span class="deck-stat" id="stat-it"></span>
+            </span>
+          </label>
+          <label class="deck">
+            <input type="radio" name="deck" value="en">
+            <span class="deck-card">
+              <span class="hole" aria-hidden="true"></span>
+              <span class="deck-name">英単語</span>
+              <span class="deck-count"><span id="total-en">30</span>語</span>
+              <span class="deck-meter" aria-hidden="true"><span class="m-known" id="mk-en"></span><span class="m-unknown" id="mu-en"></span></span>
+              <span class="deck-stat" id="stat-en"></span>
+            </span>
+          </label>
         </div>
+      </fieldset>
+
+      <div class="settings">
+        <fieldset class="seg">
+          <legend>出題の向き</legend>
+          <div class="opts">
+            <label><input type="radio" name="dir" value="tw"><span>単語 → 意味</span></label>
+            <label><input type="radio" name="dir" value="mw"><span>意味 → 単語</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>出題する単語</legend>
+          <div class="opts">
+            <label><input type="radio" name="filter" value="all"><span>すべて <small id="cnt-all"></small></span></label>
+            <label><input type="radio" name="filter" value="unknown"><span>知らなかった <small id="cnt-unknown"></small></span></label>
+            <label><input type="radio" name="filter" value="unmarked"><span>未分類 <small id="cnt-unmarked"></small></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>カードの表示枚数（1画面）</legend>
+          <div class="opts">
+            <label><input type="radio" name="per" value="1"><span>1枚</span></label>
+            <label><input type="radio" name="per" value="2"><span>2枚</span></label>
+            <label><input type="radio" name="per" value="4"><span>4枚</span></label>
+            <label><input type="radio" name="per" value="6"><span>6枚</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>カードの順番</legend>
+          <div class="opts">
+            <label><input type="radio" name="order" value="seq"><span>順番どおり</span></label>
+            <label><input type="radio" name="order" value="shuffle"><span>シャッフル</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>小テストの問題数</legend>
+          <div class="opts">
+            <label><input type="radio" name="qcount" value="10"><span>10問</span></label>
+            <label><input type="radio" name="qcount" value="20"><span>20問</span></label>
+            <label><input type="radio" name="qcount" value="all"><span>全問</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>小テストの制限時間（1問）</legend>
+          <div class="opts">
+            <label><input type="radio" name="time" value="0"><span>なし</span></label>
+            <label><input type="radio" name="time" value="5"><span>5秒</span></label>
+            <label><input type="radio" name="time" value="10"><span>10秒</span></label>
+            <label><input type="radio" name="time" value="20"><span>20秒</span></label>
+          </div>
+        </fieldset>
       </div>
+
+      <p class="empty-msg" id="emptyMsg" hidden></p>
+
+      <div class="start">
+        <button type="button" class="btn big" id="startCards">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>
+          単語カードで覚える
+        </button>
+        <button type="button" class="btn big" id="startQuiz">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>
+          小テストに挑戦
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== 単語カード ===== -->
+  <section class="screen session" id="cards" hidden aria-labelledby="cardsTitle">
+    <header class="bar">
+      <button type="button" class="menu-btn" data-action="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        メニュー
+      </button>
+      <h2 class="bar-title" id="cardsTitle">単語カード</h2>
+      <p class="bar-count" id="cardsCount"></p>
+    </header>
+    <div class="progress" aria-hidden="true"><span id="cardsBar"></span></div>
+
+    <div class="stage" id="stage">
+      <div class="grid per-1" id="grid"></div>
     </div>
 
-    <nav class="nav" aria-label="カードの移動">
-      <button type="button" class="btn" id="prev">
+    <div class="controls" id="cardControls">
+      <button type="button" class="btn nav" id="prev" aria-label="前へ">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        前へ
+        <span class="lbl">前へ</span>
       </button>
-      <button type="button" class="btn primary" id="next">
-        次へ
+      <div class="judge" id="judge">
+        <button type="button" class="btn unknown" id="markUnknown">知らなかった</button>
+        <button type="button" class="btn known" id="markKnown">知ってた</button>
+      </div>
+      <p class="page-info" id="pageInfo" hidden></p>
+      <button type="button" class="btn nav primary" id="next" aria-label="次へ">
+        <span class="lbl" id="nextLbl">次へ</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
-    </nav>
+    </div>
+    <p class="hint">
+      <span class="pc-only">クリック・Space で裏返す ・ ← → で移動</span>
+      <span class="touch-only">タップで裏返す ・ 左右にスワイプで移動</span>
+    </p>
+  </section>
 
-    <div class="tools">
-      <button type="button" class="tool" id="shuffle" aria-pressed="false">シャッフル</button>
-      <button type="button" class="tool" id="restart">最初のカードへ</button>
+  <!-- ===== 小テスト ===== -->
+  <section class="screen session" id="quiz" hidden aria-labelledby="quizTitle">
+    <header class="bar">
+      <button type="button" class="menu-btn" data-action="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        メニュー
+      </button>
+      <h2 class="bar-title" id="quizTitle">小テスト</h2>
+      <p class="bar-count" id="quizCount"></p>
+    </header>
+    <div class="progress" aria-hidden="true"><span id="quizBar"></span></div>
+
+    <div class="q-body">
+      <div class="timer" id="timer">
+        <span class="timer-track"><span class="timer-fill" id="timerFill"></span></span>
+        <span class="timer-text" id="timerText"></span>
+      </div>
+      <div class="question">
+        <p class="q-head"><span class="q-label" id="qLabel"></span><span class="tag" id="qTag"></span></p>
+        <p class="q-text" id="qText"></p>
+        <p class="q-sub" id="qSub"></p>
+      </div>
+      <div class="options" id="options"></div>
     </div>
 
-    <p class="hint" id="hint">
-      <span class="pc-only">キーボード：← → で前後に移動、Space か Enter で裏返す</span>
-      <span class="touch-only">カードを左右にスワイプしても移動できます</span>
+    <div class="controls quiz-controls">
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <p class="score" id="quizScore"></p>
+      <button type="button" class="btn primary" id="qNext" disabled>次の問題</button>
+    </div>
+    <p class="hint">
+      <span class="pc-only">1〜4 キーで回答 ・ Enter で次へ</span>
+      <span class="touch-only">選択肢をタップして回答</span>
     </p>
+  </section>
 
-    <p class="sr-only" id="live" aria-live="polite"></p>
-  </main>
+  <!-- ===== 結果 ===== -->
+  <section class="screen result" id="result" hidden aria-labelledby="rLabel">
+    <div class="result-card">
+      <h2 class="r-label" id="rLabel"></h2>
+      <p class="r-score" id="rScore"></p>
+      <p class="r-detail" id="rDetail"></p>
+      <div class="r-actions" id="rActions"></div>
+      <h3 class="r-list-title" id="rListTitle"></h3>
+      <ul class="r-list" id="rList"></ul>
+    </div>
+  </section>
 
-  <script src="terms.js"></script>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  <script src="data-it.js"></script>
+  <script src="data-en.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
